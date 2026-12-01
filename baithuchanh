@@ -1,0 +1,124 @@
+
+#include <iostream>
+#include <iomanip>
+#include <algorithm>
+#include <string>
+#include <sstream>
+
+using namespace std;
+struct Activity {
+    char id;
+    int start;
+    int finish;
+};
+int toMinutes(string time) {
+    int hour, minute;
+    char colon;
+    stringstream ss(time);
+    if (!(ss >> hour >> colon >> minute) || colon != ':' || !ss.eof()) {
+        return -1;
+    }
+    if (hour < 0 || hour > 23 ||
+        minute < 0 || minute > 59) {
+        return -1;
+    }
+    return hour * 60 + minute;
+}
+bool cmp(const Activity &a, const Activity &b) {
+    if (a.finish != b.finish) {
+        return a.finish < b.finish;
+    }
+
+    return a.start < b.start;
+}
+void printTime(int minutes) {
+    cout << setfill('0')
+         << setw(2) << minutes / 60
+         << ":"
+         << setw(2) << minutes % 60
+         << setfill(' ');
+}
+bool inputActivities(Activity a[], int n) {
+    string startTime, finishTime;
+    for (int i = 0; i < n; i++) {
+        cout << "\nNhap cong viec thu " << i + 1 << endl;
+        cout << "Ma cong viec: ";
+        if (!(cin >> a[i].id)) {
+            return false;
+        }
+        cout << "Gio bat dau (HH:MM): ";
+        if (!(cin >> startTime)) {
+            return false;
+        }
+        cout << "Gio ket thuc (HH:MM): ";
+        if (!(cin >> finishTime)) {
+            return false;
+        }
+        a[i].start = toMinutes(startTime);
+        a[i].finish = toMinutes(finishTime);
+
+        if (a[i].start < 0 || a[i].finish < 0) {
+            cout << "Loi: Dinh dang thoi gian khong hop le!\n";
+            return false;
+        }
+        if (a[i].finish <= a[i].start) {
+            cout << "Loi: Gio ket thuc phai sau gio bat dau!\n";
+            return false;
+        }
+    }
+    return true;
+void greedySchedule(Activity a[], int n) {
+    int last_finish = -1;
+    int count = 0;
+    sort(a, a + n, cmp);
+    cout << "\n===== DANH SACH CONG VIEC DUOC CHON =====\n";
+    for (int i = 0; i < n; i++) {
+        if (a[i].start >= last_finish) {
+            cout << a[i].id << ": ";
+            printTime(a[i].start);
+            cout << " - ";
+            printTime(a[i].finish);
+            cout << endl;
+            last_finish = a[i].finish;
+            count++;
+        }
+    }
+    cout << "\nTong so luot kiem tra duoc chon: "
+         << count << endl;
+    cout << "\n===== CAC CONG VIEC KHONG DUOC CHON =====\n";
+    last_finish = -1;
+    for (int i = 0; i < n; i++) {
+        if (a[i].start >= last_finish) {
+            last_finish = a[i].finish;
+        } else {
+            cout << a[i].id << ": ";
+
+            printTime(a[i].start);
+            cout << " - ";
+            printTime(a[i].finish);
+
+            cout << endl;
+        }
+    }
+}
+int main() {
+    Activity a[1000];
+    int n;
+    cout << "===== BAI TOAN LAP LICH KIEM TRA THIET BI =====\n";
+    cout << "Nhap so luong cong viec: ";
+    if (!(cin >> n) || n < 0 || n > 1000) {
+        cout << "Loi: So luong cong viec khong hop le!\n";
+        return 1;
+    }
+    if (n == 0) {
+        cout << "Danh sach rong. Tong so luot duoc chon: 0\n";
+        return 0;
+    }
+    if (!inputActivities(a, n)) {
+        cout << "Khong the thuc hien thuat toan!\n";
+        return 1;
+    }
+    greedySchedule(a, n);
+
+    return 0;
+}
